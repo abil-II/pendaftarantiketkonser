@@ -14,7 +14,12 @@
                 <span class="brand-mark" aria-hidden="true">n</span>
                 <span>nada<span class="brand-period">.</span></span>
             </a>
-            <a class="header-link" href="#daftar">Pesan tiket <span aria-hidden="true">↗</span></a>
+            <div class="header-nav">
+                <a class="header-link" href="#daftar">Pesan tiket <span aria-hidden="true">↗</span></a>
+                <div id="auth-status" class="auth-nav">
+                    <button id="open-auth-btn" class="auth-button">Masuk / Daftar</button>
+                </div>
+            </div>
         </header>
 
         <main class="page-shell">
@@ -63,7 +68,10 @@
                     <div class="form-heading">
                         <span class="step-label">SATU LANGKAH LAGI</span>
                         <h2 id="form-title">Amankan tiketmu?</h2>
-                        <p>Isi data diri dan kami siapkan pengalaman terbaikmu.</p>
+                        <p id="form-lock-msg">Isi data diri dan kami siapkan pengalaman terbaikmu.</p>
+                        <div id="auth-warning" class="auth-warning-box" hidden>
+                            <p>Silakan masuk atau daftar terlebih dahulu untuk membeli tiket.</p>
+                        </div>
                     </div>
 
                     <form id="registration-form" method="POST" action="{{ route('registrations.store') }}">
@@ -71,23 +79,23 @@
 
                         <div class="field">
                             <label for="full-name">Nama lengkap</label>
-                            <input id="full-name" name="full_name" type="text" placeholder="Nama sesuai identitas" autocomplete="name" value="{{ old('full_name') }}" required>
+                            <input id="full-name" name="full_name" type="text" placeholder="Nama sesuai identitas" autocomplete="name" value="{{ old('full_name') }}" required disabled>
                         </div>
 
                         <div class="field">
                             <label for="email">Email</label>
-                            <input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" value="{{ old('email') }}" required>
+                            <input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" value="{{ old('email') }}" required disabled>
                         </div>
 
                         <div class="field">
                             <label for="phone">Nomor WhatsApp</label>
-                            <input id="phone" name="phone" type="tel" placeholder="08xx xxxx xxxx" autocomplete="tel" value="{{ old('phone') }}" required>
+                            <input id="phone" name="phone" type="tel" placeholder="08xx xxxx xxxx" autocomplete="tel" value="{{ old('phone') }}" required disabled>
                         </div>
 
                         <div class="field">
                             <label for="quantity">Jumlah tiket</label>
                             <div class="select-wrap">
-                                <select id="quantity" name="quantity" aria-label="Jumlah tiket">
+                                <select id="quantity" name="quantity" aria-label="Jumlah tiket" disabled>
                                     <option value="1" @selected(old('quantity', '1') === '1')>1 tiket</option>
                                     <option value="2" @selected(old('quantity') === '2')>2 tiket</option>
                                     <option value="3" @selected(old('quantity') === '3')>3 tiket</option>
@@ -108,7 +116,7 @@
                             </div>
                         </div>
 
-                        <button class="submit-button" type="submit">Beli sekarang <span aria-hidden="true">→</span></button>
+                        <button id="submit-btn" class="submit-button" type="submit">Beli sekarang <span aria-hidden="true">→</span></button>
                         <p class="form-note">Dengan mendaftar, kamu menyetujui syarat dan ketentuan acara.</p>
                         @if (session('success'))
                             <p class="form-message" role="status" aria-live="polite">{{ session('success') }}</p>
@@ -138,5 +146,56 @@
                 <a href="mailto:halo@nada.id">Butuh bantuan?</a>
             </footer>
         </main>
+
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Auth Modal -->
+        <dialog id="auth-modal" class="auth-dialog">
+            <div class="auth-dialog-content">
+                <div class="auth-tabs">
+                    <button id="tab-login" class="auth-tab active">Masuk</button>
+                    <button id="tab-register" class="auth-tab">Daftar</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form">
+                    <div class="field">
+                        <label for="login-email">Email</label>
+                        <input id="login-email" type="email" placeholder="nama@email.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="login-password">Password</label>
+                        <input id="login-password" type="password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="submit-button">Masuk</button>
+                    <p id="login-error" class="auth-error" hidden></p>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form" hidden>
+                    <div class="field">
+                        <label for="reg-name">Nama Lengkap</label>
+                        <input id="reg-name" type="text" placeholder="Nama lengkap" required>
+                    </div>
+                    <div class="field">
+                        <label for="reg-email">Email</label>
+                        <input id="reg-email" type="email" placeholder="nama@email.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="reg-phone">No. WhatsApp</label>
+                        <input id="reg-phone" type="tel" placeholder="08xx..." required>
+                    </div>
+                    <div class="field">
+                        <label for="reg-password">Password (min. 6 karakter)</label>
+                        <input id="reg-password" type="password" placeholder="••••••••" required minlength="6">
+                    </div>
+                    <button type="submit" class="submit-button">Daftar</button>
+                    <p id="reg-error" class="auth-error" hidden></p>
+                    <p id="reg-success" class="auth-success" hidden>Cek email untuk verifikasi!</p>
+                </form>
+
+                <button id="close-auth-modal" class="close-link">Tutup</button>
+            </div>
+        </dialog>
     </body>
 </html>
