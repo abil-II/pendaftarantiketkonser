@@ -27,9 +27,9 @@ class RegistrationController extends Controller
 
         // 1. Cek stok di Supabase
         $response = Http::withHeaders([
-            'apikey' => env('SUPABASE_KEY'),
-            'Authorization' => 'Bearer ' . env('SUPABASE_KEY'),
-        ])->get(env('SUPABASE_URL') . '/rest/v1/concert_tickets?id=eq.1&select=stock');
+            'apikey' => config('services.supabase.key'),
+            'Authorization' => 'Bearer ' . config('services.supabase.key'),
+        ])->get(config('services.supabase.url') . '/rest/v1/concert_tickets?id=eq.1&select=stock');
 
         $ticket = $response->json()[0] ?? null;
 
@@ -39,11 +39,11 @@ class RegistrationController extends Controller
 
         // 2. Simpan pendaftaran ke Supabase
         Http::withHeaders([
-            'apikey' => env('SUPABASE_KEY'),
-            'Authorization' => 'Bearer ' . env('SUPABASE_KEY'),
+            'apikey' => config('services.supabase.key'),
+            'Authorization' => 'Bearer ' . config('services.supabase.key'),
             'Content-Type' => 'application/json',
             'Prefer' => 'return=minimal',
-        ])->post(env('SUPABASE_URL') . '/rest/v1/pendaftar', [
+        ])->post(config('services.supabase.url') . '/rest/v1/pendaftar', [
             'full_name' => $registration['full_name'],
             'email' => $registration['email'],
             'phone' => $registration['phone'],
@@ -52,10 +52,10 @@ class RegistrationController extends Controller
 
         // 3. Update stok (kurangi)
         Http::withHeaders([
-            'apikey' => env('SUPABASE_KEY'),
-            'Authorization' => 'Bearer ' . env('SUPABASE_KEY'),
+            'apikey' => config('services.supabase.key'),
+            'Authorization' => 'Bearer ' . config('services.supabase.key'),
             'Content-Type' => 'application/json',
-        ])->patch(env('SUPABASE_URL') . '/rest/v1/concert_tickets?id=eq.1', [
+        ])->patch(config('services.supabase.url') . '/rest/v1/concert_tickets?id=eq.1', [
             'stock' => $ticket['stock'] - $quantity,
         ]);
 
