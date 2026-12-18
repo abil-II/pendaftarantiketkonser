@@ -53,7 +53,7 @@
                         </div>
 
                         <div class="event-footer">
-                            <span><span class="availability-dot"></span> Tiket masih tersedia</span>
+                            <span id="ticket-status"><span class="availability-dot"></span> Memuat stok...</span>
                             <span>Usia 18+</span>
                         </div>
                     </div>

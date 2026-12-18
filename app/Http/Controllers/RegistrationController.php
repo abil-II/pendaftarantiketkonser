@@ -7,6 +7,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
 class RegistrationController extends Controller
 {
     private const TICKET_PRICE = 250000;
@@ -22,12 +25,51 @@ class RegistrationController extends Controller
 
         $quantity = (int) $registration['quantity'];
 
-        Mail::to($registration['email'])->send(new RegistrationConfirmation(
-            fullName: $registration['full_name'],
-            phone: $registration['phone'],
-            quantity: $quantity,
-            totalPrice: $quantity * self::TICKET_PRICE,
-        ));
+        // 1. Cek stok di Supabase
+        $response = Http::withHeaders([
+            'apikey' => env('SUPABASE_KEY'),
+            'Authorization' => 'Bearer ' . env('SUPABASE_KEY'),
+        ])->get(env('SUPABASE_URL') . '/rest/v1/concert_tickets?id=eq.1&select=stock');
+
+        $ticket = $response->json()[0] ?? null;
+
+        if (!$ticket || $ticket['stock'] < $quantity) {
+            return back()->withErrors(['quantity' => 'Maaf, stok tiket tidak mencukupi.']);
+        }
+
+        // 2. Simpan pendaftaran ke Supabase
+        Http::withHeaders([
+            'apikey' => env('SUPABASE_KEY'),
+            'Authorization' => 'Bearer ' . env('SUPABASE_KEY'),
+            'Content-Type' => 'application/json',
+            'Prefer' => 'return=minimal',
+        ])->post(env('SUPABASE_URL') . '/rest/v1/pendaftar', [
+            'full_name' => $registration['full_name'],
+            'email' => $registration['email'],
+            'phone' => $registration['phone'],
+            'quantity' => $quantity,
+        ]);
+
+        // 3. Update stok (kurangi)
+        Http::withHeaders([
+            'apikey' => env('SUPABASE_KEY'),
+            'Authorization' => 'Bearer ' . env('SUPABASE_KEY'),
+            'Content-Type' => 'application/json',
+        ])->patch(env('SUPABASE_URL') . '/rest/v1/concert_tickets?id=eq.1', [
+            'stock' => $ticket['stock'] - $quantity,
+        ]);
+
+        // 4. Kirim email (try-catch agar tidak mematikan flow jika SMTP error)
+        try {
+            Mail::to($registration['email'])->send(new RegistrationConfirmation(
+                fullName: $registration['full_name'],
+                phone: $registration['phone'],
+                quantity: $quantity,
+                totalPrice: $quantity * self::TICKET_PRICE,
+            ));
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim email pendaftaran: ' . $e->getMessage());
+        }
 
         return redirect()
             ->route('home')
