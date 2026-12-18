@@ -1,10 +1,23 @@
 <?php
 
 use App\Mail\RegistrationConfirmation;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+
+beforeEach(function () {
+    config([
+        'services.supabase.url' => 'https://mock.supabase.co',
+        'services.supabase.key' => 'mock-key',
+    ]);
+});
 
 it('sends a confirmation email to a valid registrant', function () {
     Mail::fake();
+    Http::fake([
+        '*/rest/v1/concert_tickets?id=eq.1&select=stock' => Http::response([['stock' => 10]], 200),
+        '*/rest/v1/pendaftar' => Http::response([], 201),
+        '*/rest/v1/concert_tickets?id=eq.1' => Http::response([], 200),
+    ]);
 
     $response = $this->followingRedirects()->post(route('registrations.store'), [
         'full_name' => 'Nadia Putri',
@@ -28,6 +41,7 @@ it('sends a confirmation email to a valid registrant', function () {
 
 it('does not send a confirmation email when registration data is invalid', function () {
     Mail::fake();
+    Http::fake();
 
     $response = $this->followingRedirects()->post(route('registrations.store'), [
         'full_name' => 'Nadia Putri',
